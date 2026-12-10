@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Generate a DMARC TXT record in your browser and follow a careful monitoring-to-enforcement rollout guide. Free, private, and no sign-up.">
+  <meta name="theme-color" content="#f7f6f1">
+  <title>Free DMARC Record Generator & Rollout Guide</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.mjs"></script>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><a class="brand" href="#top"><span class="brand-mark">@</span> DMARC Studio</a><span class="top-note">Free · browser only · no account</span></header>
+    <section class="hero" id="top">
+      <div class="eyebrow">EMAIL AUTHENTICATION, MADE PRACTICAL</div>
+      <h1>Build your DMARC record.<br><em>Roll it out with confidence.</em></h1>
+      <p>Get the exact DNS TXT host and value, understand each setting, and move from monitoring to enforcement when your real mail is ready.</p>
+      <div class="hero-pills"><span>01 &nbsp; Generate</span><span>02 &nbsp; Publish</span><span>03 &nbsp; Review &amp; advance</span></div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel form-panel" aria-labelledby="form-title">
+        <div class="panel-heading"><div><span class="step">01 / CONFIGURE</span><h2 id="form-title">Your record</h2></div><span class="panel-icon" aria-hidden="true">✳</span></div>
+        <form id="generator-form" novalidate>
+          <label for="domain">Domain <span class="required">Required</span></label>
+          <input id="domain" name="domain" type="text" placeholder="example.com" autocomplete="off" spellcheck="false" aria-describedby="domain-help" required>
+          <p class="field-help" id="domain-help">Use the domain in your visible From address. Enter a subdomain only if publishing its own DMARC record.</p>
+
+          <label for="policy">Policy <span class="hint">p</span></label>
+          <select id="policy" name="policy"><option value="none">None · monitor first</option><option value="quarantine">Quarantine · suspicious mail</option><option value="reject">Reject · strongest request</option></select>
+          <p class="field-help">Start at none. Change only after reviewing aggregate reports and fixing legitimate senders.</p>
+
+          <label for="rua">Aggregate report inbox <span class="hint">rua · optional</span></label>
+          <input id="rua" name="rua" type="text" inputmode="email" placeholder="dmarc@example.com" autocomplete="off" spellcheck="false" aria-describedby="rua-help">
+          <p class="field-help" id="rua-help">Use a working mailbox or an authorized report processor. Reports are XML and can be numerous.</p>
+
+          <div class="two-col">
+            <div><label for="pct">Rollout percentage <span class="hint">pct</span></label><input id="pct" name="pct" type="number" min="0" max="100" step="1" value="100"></div>
+            <div><label for="subdomainPolicy">Subdomains <span class="hint">sp</span></label><select id="subdomainPolicy" name="subdomainPolicy"><option value="inherit">Inherit parent policy</option><option value="none">None</option><option value="quarantine">Quarantine</option><option value="reject">Reject</option></select></div>
+          </div>
+          <p class="field-help">pct applies to requested enforcement, not reporting. sp overrides policy for subdomains when applicable.</p>
+
+          <div class="two-col">
+            <div><label for="adkim">DKIM alignment <span class="hint">adkim</span></label><select id="adkim" name="adkim"><option value="r">Relaxed (default)</option><option value="s">Strict</option></select></div>
+            <div><label for="aspf">SPF alignment <span class="hint">aspf</span></label><select id="aspf" name="aspf"><option value="r">Relaxed (default)</option><option value="s">Strict</option></select></div>
+          </div>
+          <p class="field-help">Relaxed accepts aligned organizational domains. Strict requires an exact domain match.</p>
+          <button class="primary" type="submit">Generate DNS record <span aria-hidden="true">↗</span></button>
+          <p id="form-error" class="error" role="alert" hidden></p>
+        </form>
+      </section>
+
+      <section class="panel result-panel" aria-labelledby="result-title">
+        <div class="panel-heading"><div><span class="step">02 / PUBLISH</span><h2 id="result-title">DNS record</h2></div><span class="panel-icon" aria-hidden="true">↗</span></div>
+        <div id="empty-state" class="empty"><div class="empty-icon">_dmarc</div><h3>Ready when you are.</h3><p>Enter your domain and generate a record to see the exact TXT fields.</p></div>
+        <div id="result" hidden aria-live="polite">
+          <div class="status"><span class="status-dot"></span><span id="status-text"></span></div>
+          <div class="record-field"><div class="record-label">TYPE</div><code>TXT</code></div>
+          <div class="record-field"><div class="record-label">HOST / NAME <button type="button" class="copy" data-copy="host">Copy</button></div><code id="output-host"></code><small>Full hostname. If your DNS editor appends the zone automatically, use <strong>_dmarc</strong> instead.</small></div>
+          <div class="record-field"><div class="record-label">VALUE / CONTENT <button type="button" class="copy" data-copy="value">Copy</button></div><code id="output-value"></code></div>
+          <p class="record-note">Publish one DMARC TXT record at this host. If one already exists, update it; multiple DMARC records can cause validation failures.</p>
+          <div id="external-note" class="callout" hidden><strong>External report destination</strong><p>The report mailbox appears outside this domain. The destination operator may need to authorize reports with this TXT record in their DNS:</p><div class="record-field"><div class="record-label">AUTHORIZATION HOST</div><code id="authorization-host"></code></div><div class="record-field"><div class="record-label">VALUE</div><code>v=DMARC1</code></div><p>Confirm the destination accepts reports and follow its setup instructions. We cannot verify authorization from this browser.</p></div>
+          <div id="pct-note" class="callout subtle" hidden></div>
+        </div>
+        <div class="privacy">⌁ &nbsp; Everything is generated locally in your browser. No domain or address is sent to this site.</div>
+      </section>
+    </div>
+
+    <section class="guide" aria-labelledby="guide-title">
+      <div class="guide-intro"><span class="step">03 / ROLLOUT GUIDE</span><h2 id="guide-title">Move deliberately.<br><em>Keep legitimate mail flowing.</em></h2><p>DMARC checks whether SPF or DKIM passes and aligns with the visible From domain. A policy is a request to participating receivers, which retain final handling discretion.</p></div>
+      <div class="stages">
+        <article class="stage"><span class="stage-number">01</span><div><span class="stage-tag">p=none</span><h3>Observe your mail</h3><p>Publish a monitoring record with a working <code>rua</code> inbox. Inventory all services that send as your domain. Review aggregate reports over a representative mail cycle, including less frequent senders.</p><strong>Advance when:</strong><p>Legitimate sources have aligned SPF or DKIM and unexpected failures are understood.</p></div></article>
+        <article class="stage"><span class="stage-number">02</span><div><span class="stage-tag">p=quarantine</span><h3>Enforce gradually</h3><p>Request quarantine for a small percentage with <code>pct</code>, then increase it while reviewing delivery and reports. Check forwarding and third-party platforms. A receiver may handle sampled-out messages under a weaker policy.</p><strong>Advance when:</strong><p>Legitimate mail continues to arrive and the failure patterns are understood at full quarantine.</p></div></article>
+        <article class="stage"><span class="stage-number">03</span><div><span class="stage-tag">p=reject</span><h3>Protect the domain</h3><p>Move toward reject, optionally sampling first, then use <code>pct=100</code> or omit pct. Continue monitoring reports and recheck every new sending service before it goes live.</p><strong>Stay alert for:</strong><p>Changes to mail vendors, forwarding behavior, or a subdomain that needs its own policy.</p></div></article>
+      </div>
+    </section>
+
+    <section class="glossary" aria-labelledby="glossary-title"><span class="step">THE DETAILS</span><h2 id="glossary-title">What each tag means</h2><div class="glossary-grid"><div><code>rua</code><p>Where aggregate XML reports are requested. Optional, but valuable during rollout. Report senders may not all send them.</p></div><div><code>sp</code><p>A separate requested policy for subdomains. If omitted, they inherit p. A direct subdomain DMARC record can take precedence.</p></div><div><code>adkim</code><p>DKIM alignment. Relaxed allows organizational-domain alignment; strict requires an exact match to the From domain.</p></div><div><code>aspf</code><p>SPF alignment, with the same relaxed or strict choices. Either aligned DKIM or aligned SPF can satisfy DMARC.</p></div><div><code>pct</code><p>Percentage of failing mail to which the requested enforcement applies. Defaults to 100; it does not reduce aggregate reporting.</p></div></div></section>
+    <footer>Built for careful DMARC rollouts · <a href="https://datatracker.ietf.org/doc/html/rfc7489/">DMARC specification</a> · <a href="https://github.com/dat2503/dmarc-record-generator">Source code</a></footer>
+  </main>
+</body>
+</html>
