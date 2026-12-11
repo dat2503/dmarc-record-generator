@@ -1,0 +1,10 @@
+# DMARC Record Generator
+
+> Free, browser-only DMARC TXT record generator with a careful rollout guide.
+
+- Site: https://dmarc-record-generator.pages.dev/
+- Source: https://github.com/dat2503/dmarc-record-generator
+- No account or server processing. Domain and report address inputs stay in the browser.
+- Enter the visible From domain, choose a policy and optional DMARC tags, then copy the TXT host and value.
+- Start with p=none and a working aggregate report destination, review legitimate mail and alignment, then move gradually to quarantine and reject.
+- This tool does not inspect DNS, verify SPF or DKIM, or confirm external report authorization. Check your live configuration before enforcement.

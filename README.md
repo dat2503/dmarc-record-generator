@@ -1,6 +1,8 @@
 # Free DMARC Record Generator
 
-A static, browser-only DMARC TXT record generator with a staged rollout guide. Enter a domain, choose a policy and optional tags, then copy the exact DNS host and value. No account, API key, paid service, build step, dependency install, analytics, or server-side processing is required. Inputs stay in the browser.
+A static, browser-only DMARC TXT record generator with a staged rollout guide. Enter a domain, choose a policy and optional tags, then copy the exact DNS host and value. No account, API key, paid service, runtime dependencies, analytics, or server-side processing is required. Inputs stay in the browser.
+
+Use the live generator at [dmarc-record-generator.pages.dev](https://dmarc-record-generator.pages.dev/).
 
 ## Run locally
 
@@ -10,7 +12,17 @@ Serve the folder with any static HTTP server, for example:
 python -m http.server 8000
 ```
 
-Then open `http://localhost:8000`. For deployment, upload these files to any static host. The app uses local ES modules; no bundler is needed.
+Then open `http://localhost:8000`. The app uses local ES modules; no bundler is needed.
+
+## Deploy
+
+Run `npm run build` and deploy the `dist` folder as static assets. The build copies only the site files and public metadata; it does not bundle or install dependencies. This project uses Cloudflare Pages Direct Upload. To publish with authorized Wrangler access, run:
+
+```sh
+npx wrangler pages deploy dist --project-name dmarc-record-generator --branch main
+```
+
+Set `CLOUDFLARE_ACCOUNT_ID` to the account that owns the Pages project if Wrangler chooses a different account. The canonical URL, sitemap and robots.txt currently point to the Pages address. If a custom domain becomes active, update those URLs together before redeploying.
 
 ## How to use
 
